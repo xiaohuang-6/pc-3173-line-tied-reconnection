@@ -115,11 +115,31 @@
       "t_roundtrip_Az_sheet": 31.304952
     }
   ],
+  "extended_horizon_t52": [
+    {"Lz": 6.0,  "phi_P": 0.270952, "phi_S": 0.047079, "phi_ratio_S_over_P": 0.1738, "R_loc_P": 0.062258, "R_loc_S": 0.010496, "R_loc_ratio_S_over_P": 0.1686, "v_out_P": 1.4836, "v_out_S": 0.0408, "v_out_ratio_S_over_P": 0.0275},
+    {"Lz": 12.0, "phi_P": 0.354968, "phi_S": 0.093881, "phi_ratio_S_over_P": 0.2645, "R_loc_P": 0.070121, "R_loc_S": 0.019270, "R_loc_ratio_S_over_P": 0.2748, "v_out_P": 1.5322, "v_out_S": 0.0578, "v_out_ratio_S_over_P": 0.0378},
+    {"Lz": 18.0, "phi_P": 0.388725, "phi_S": 0.218367, "phi_ratio_S_over_P": 0.5618, "R_loc_P": 0.068121, "R_loc_S": 0.045762, "R_loc_ratio_S_over_P": 0.6718, "v_out_P": 1.3964, "v_out_S": 0.4268, "v_out_ratio_S_over_P": 0.3057},
+    {"Lz": 24.0, "phi_P": 0.436320, "phi_S": 0.341475, "phi_ratio_S_over_P": 0.7826, "R_loc_P": 0.067858, "R_loc_S": 0.062544, "R_loc_ratio_S_over_P": 0.9217, "v_out_P": 1.1385, "v_out_S": 0.9222, "v_out_ratio_S_over_P": 0.8100}
+  ],
+  "axial_resolution_checks_t26": [
+    {"tag": "Lz6_Nz128",  "Lz": 6.0,  "Nz": 128, "dz": 0.046875, "phi_ratio_S_over_P": 0.2208, "R_loc_ratio_S_over_P": 0.2195, "v_out_ratio_S_over_P": 0.0494, "max_divB": 0.00381},
+    {"tag": "Lz12_Nz128", "Lz": 12.0, "Nz": 128, "dz": 0.09375,  "phi_ratio_S_over_P": 0.3950, "R_loc_ratio_S_over_P": 0.4188, "v_out_ratio_S_over_P": 0.1075, "max_divB": 0.00542},
+    {"tag": "Lz24_Nz128", "Lz": 24.0, "Nz": 128, "dz": 0.1875,   "phi_ratio_S_over_P": 0.9617, "R_loc_ratio_S_over_P": 0.9883, "v_out_ratio_S_over_P": 0.9846, "max_divB": 0.00490},
+    {"tag": "Lz24_Nz256", "Lz": 24.0, "Nz": 256, "dz": 0.09375,  "phi_ratio_S_over_P": 0.9613, "R_loc_ratio_S_over_P": 0.9885, "v_out_ratio_S_over_P": 0.9851, "max_divB": 0.00399}
+  ],
+  "verification": {
+    "command": "sh verify.sh",
+    "check_output_sha256": "2aa258b417f6d3a6ef2f688c8e81ddd9541545e22665da3c277337a5b5c441dd",
+    "manifest_artifacts": 27,
+    "runs_verified": 24,
+    "byte_identical_two_runs": true
+  },
   "open_limitations": [
+    "Finite-time result: S/P ratios continue drifting slowly downward at t = 52.0 t_A (have not saturated to steady state).",
     "Stationary ghost-cell proxy only: no driven footpoint motion or imposed boundary shear.",
     "Resistive MHD (di = 0) with a Harris sheet and localized anomalous resistivity: no twisted kink-unstable flux ropes, no Hall or kinetic physics.",
     "No 3D field-line mapping, squashing factor Q, or connectivity-region flux-transfer rate diagnostic.",
-    "Fixed axial resolution Nz = 64 causes dz = Lz/64 to vary from 0.09375 (Lz=6) to 0.375 (Lz=24); no grid-refinement convergence study is included.",
-    "Open x-boundaries allow net mass and energy outflow (up to dm = -0.1135, dE = -0.1028 in the periodic Lz=6 run); R_glob/phi are computed from the X-line peak E_par profile."
+    "Axial resolution checked up to Nz = 256 (matched dz = 0.09375 across Lz = 6, 12, 24; max S/P shift <= 0.0059); transverse spacing dx = dy = 1/6 is fixed.",
+    "Open x-boundaries allow net mass and energy exchange (t<=26: dm in [-0.1135, 0.0031], dE in [-0.1028, 0.0031], max_divB=0.007633; t<=52: dm in [-0.1324, 0.1618], dE in [-0.1430, 0.0906], max_divB=0.028915)."
   ]
 }

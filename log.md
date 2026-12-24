@@ -2,30 +2,23 @@
 
 ## Archived Dataset
 
-All 10 raw inputs were losslessly gzipped (`mtime=0`, level 9) into `data/` and indexed with SHA-256 digests and exact byte counts in `data/manifest.json`:
+All 27 artifacts were losslessly gzipped (`mtime=0`, level 9) into `data/` and indexed with SHA-256 digests and exact byte counts in `data/manifest.json`:
 
-- `problem.json.gz` (problem statement and metadata for `PC-003173`)
-- `solve.cpp.gz` (3D compressible resistive-Hall MHD solver adapted from PC-1310 with `FLUID_PC=3173` selector)
-- `results_0.json.gz`–`results_7.json.gz` (8 paired runs: even = `periodic_ends`, odd = `stationary_ends`, `L_z in {6, 12, 18, 24}`)
+- Baseline (10 files): `problem.json.gz`, `solve.cpp.gz`, `results_0.json.gz`–`results_7.json.gz` (`N_z = 64`, `t_end = 26.0`, `105` snapshots).
+- Extended horizon (9 files): `solve_ext.cpp.gz` (CLI overrides only; identical to `solve.cpp.gz` before `main()`), `ext_t52_0.json.gz`–`ext_t52_7.json.gz` (`N_z = 64`, `t_end = 52.0`, `209` snapshots).
+- Axial resolution checks (8 files): `res_Lz6_Nz128_{P,S}.json.gz`, `res_Lz12_Nz128_{P,S}.json.gz`, `res_Lz24_Nz128_{P,S}.json.gz`, `res_Lz24_Nz256_{P,S}.json.gz` (`t_end = 26.0`, `105` snapshots).
 
 No scheduler scripts, compiled binaries, or job log files are included.
 
-## Run Inventory
+## Extended & Resolution Run Summary
 
-| Task ID | Shard | `L_z` | Grid | Steps | `t_final` | `finite_ok` | `max_divB_all` | Wall (s) |
-|---:|---|---:|---|---:|---:|:---:|---:|---:|
-| 0 | `periodic_ends` | 6.0 | `[192, 96, 64]` | 3746 | 26.0 | true | 0.007633 | 197.44 |
-| 1 | `stationary_ends` | 6.0 | `[192, 96, 64]` | 3509 | 26.0 | true | 0.005542 | 651.99 |
-| 2 | `periodic_ends` | 12.0 | `[192, 96, 64]` | 1955 | 26.0 | true | 0.007204 | 95.53 |
-| 3 | `stationary_ends` | 12.0 | `[192, 96, 64]` | 1965 | 26.0 | true | 0.006816 | 92.27 |
-| 4 | `periodic_ends` | 18.0 | `[192, 96, 64]` | 1935 | 26.0 | true | 0.004610 | 170.80 |
-| 5 | `stationary_ends` | 18.0 | `[192, 96, 64]` | 1950 | 26.0 | true | 0.003849 | 226.98 |
-| 6 | `periodic_ends` | 24.0 | `[192, 96, 64]` | 1934 | 26.0 | true | 0.003300 | 209.22 |
-| 7 | `stationary_ends` | 24.0 | `[192, 96, 64]` | 1935 | 26.0 | true | 0.003230 | 100.31 |
+- Extended `t_end = 52.0` runs reproduce archived `t = 26.0` values to `max |dphi| = 3.60e-05`, `max |dR_loc| = 1.40e-05`, `max |dv_out| = 2.84e-04`.
+- At `t = 52.0`, S/P ratios remain strictly increasing with `L_z` (`phi`: `0.1738 -> 0.2645 -> 0.5618 -> 0.7826`; `R_loc`: `0.1686 -> 0.2748 -> 0.6718 -> 0.9217`; `v_out`: `0.0275 -> 0.0378 -> 0.3057 -> 0.8100`), though they have not saturated to a steady state.
+- At equal time after background Alfvén arrival `dt_arr in {15, 20, 25, 30, 35, 38} t_A`, all three S/P ratios increase strictly monotonically with `L_z`.
+- Axial resolution checks at `t = 26.0` show max S/P shifts vs `N_z = 64` of `0.0049` (`phi`), `0.0059` (`R_loc`), and `0.0048` (`v_out`); at matched `dz = 0.09375` (`Lz = 6/12/24`, `Nz = 64/128/256`), `phi` S/P = `0.2204 -> 0.3950 -> 0.9613`, `R_loc` S/P = `0.2195 -> 0.4188 -> 0.9885`, and `v_out` S/P = `0.0482 -> 0.1075 -> 0.9851`.
 
 ## Verification Checks
 
-1. `chmod +x verify.sh` and two consecutive runs of `sh verify.sh` compared byte-for-byte; output saved to `check_output.txt`.
-2. Fail-closed tamper tests temporarily executed and reverted (manifest hash mismatch, missing artifact, extra file in `data/`, corrupt gzip, non-finite summary value, broken `phi = R_glob * L_z` identity).
-3. Citation check against arXiv/publisher metadata for `arXiv:2202.09004` (`doi:10.1038/s42254-021-00419-x`), `arXiv:2608.17332`, `arXiv:2603.05855`, and `doi:10.1006/jcph.2001.6961`.
-4. Privacy/leak scan across all repository files (including decompressed text of `data/*.gz`) and the drafted issue body.
+1. Two consecutive runs of `sh verify.sh` confirmed byte-identical stdout; output saved to `check_output.txt` (SHA-256 `2aa258b417f6d3a6ef2f688c8e81ddd9541545e22665da3c277337a5b5c441dd`).
+2. Verified all 27/27 manifest digests, `solve_ext.cpp` equivalence before `main()`, all 24 runs (`phi = R_glob * L_z`, `sum(Epar)*dz = phi`, `finite_ok = true`), and strict monotonicity across `t=26`, `t=52`, `dt_arr={15,20,25,30,35,38}`, and matched `dz=0.09375`.
+3. Citations verified against arXiv/publisher metadata: `arXiv:2202.09004`, `arXiv:2608.17332`, `arXiv:2603.05855`, `doi:10.1006/jcph.2001.6961`.
