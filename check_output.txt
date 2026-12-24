@@ -1,0 +1,13 @@
+PC-003173 VERIFICATION: PASS
+manifest_artifacts: 10 (all SHA-256 and byte counts verified)
+runs_verified: 8 (4 periodic/stationary pairs, finite_ok=true, t=[0.0, 26.0], n_series=105)
+fixed_params: grid=[192, 96, 64] Lx=32.0 Ly=16.0 Bg=0.7 di=0.0 ell_x=4.0 eta_b=0.004 eta_0=0.036 nu=0.004
+alfven_speeds_z: v_Az_bg=1.565248 v_Az_sheet=0.639010
+pairwise_convergence:
+  Lz= 6.0 dz=0.09375 | P_steps=3746 S_steps=3509 | phi_f(P/S)=0.292854/0.064535 (S/P=0.2204) | Rloc_f(P/S)=0.068075/0.014942 (S/P=0.2195) | vout_f(P/S)=1.3410/0.0646 (S/P=0.0482) | t_1%/t_5%= 2.51/ 2.76 | t_rt_bg/sh= 1.28/ 3.13
+  Lz=12.0 dz=0.18750 | P_steps=1955 S_steps=1965 | phi_f(P/S)=0.344889/0.134513 (S/P=0.3900) | Rloc_f(P/S)=0.069890/0.028858 (S/P=0.4129) | vout_f(P/S)=0.8878/0.0912 (S/P=0.1028) | t_1%/t_5%= 5.01/ 8.51 | t_rt_bg/sh= 5.11/12.52
+  Lz=18.0 dz=0.28125 | P_steps=1935 S_steps=1950 | phi_f(P/S)=0.364570/0.296261 (S/P=0.8126) | Rloc_f(P/S)=0.068914/0.057566 (S/P=0.8353) | vout_f(P/S)=0.7738/0.4590 (S/P=0.5931) | t_1%/t_5%= 9.01/16.00 | t_rt_bg/sh= 8.94/21.91
+  Lz=24.0 dz=0.37500 | P_steps=1934 S_steps=1935 | phi_f(P/S)=0.382791/0.368000 (S/P=0.9614) | Rloc_f(P/S)=0.067406/0.066495 (S/P=0.9865) | vout_f(P/S)=0.7231/0.7093 (S/P=0.9809) | t_1%/t_5%=11.01/ none | t_rt_bg/sh=12.78/31.30
+monotonic_checks: PASS (final S/P ratios increase & max |S-P|/P decrease strictly with Lz)
+diagnostics_envelope: max_divB_all=0.007633 dm=[-0.113515, 0.003063] dE=[-0.102819, 0.003119]
+scope: PARTIAL (stationary ghost-cell line-tying proxy; resistive MHD di=0; no driven footpoints, kinked flux rope, or 3D field-line mapping)
