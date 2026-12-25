@@ -2,32 +2,34 @@
 
 **Status:** Partial computational sensitivity study (does **not** fully resolve PC-003173).
 
-This repository packages a reproducible **24-run** sensitivity study comparing stationary line-tied boundary conditions against periodic axial boundaries in 3D compressible resistive MHD (`d_i = 0`) with a moderate guide field (`B_g = 0.7`) and a localized X-line (`ell_x = 4.0`) at four axial lengths `L_z in {6, 12, 18, 24}` (in units of Harris sheet half-width `w_0 = 1`): 8 baseline runs (`N_z = 64`, `t_end = 26.0`), 8 extended-horizon runs (`N_z = 64`, `t_end = 52.0`), and 8 axial-resolution runs (`N_z = 128, 256`, `t_end = 26.0`).
+This repository packages a reproducible **48-run** sensitivity study comparing stationary line-tied vs periodic axial boundaries in 3D compressible resistive MHD (`d_i = 0`, `B_g = 0.7`, `ell_x = 4.0`, `L_z in {6, 12, 18, 24}`): 8 baseline runs (`192 x 96 x 64`, `t_end = 26.0`), 8 extended-horizon runs (`192 x 96 x 64`, `t_end = 52.0`), 8 axial-resolution runs (`N_z = 128, 256`, matched `dz = 0.09375`), and **24 transverse-resolution runs (`96 x 48` through `384 x 192`, 4× transverse refinement)**.
 
-## Key Findings (finite-time result)
+## Key Findings (finite-time result with grid uncertainty)
 
-All 24 runs completed with `finite_ok = true`:
+### Transverse resolution convergence at `t = 26.0` (`N_z = 64`, `384 x 192` finest grid)
 
-| `L_z` | `dz` (`N_z=64`) | `phi` S/P (`t=26` / `t=52`) | `R_loc` S/P (`t=26` / `t=52`) | `v_out` S/P (`t=26` / `t=52`) | `t_div,1%` (`R_loc`) | `t_rt,Az,bg` |
-|---:|---:|---:|---:|---:|---:|---:|
-| 6.0 | 0.09375 | 0.2204 / 0.1738 | 0.2195 / 0.1686 | 0.0482 / 0.0275 | 2.51 | 1.28 |
-| 12.0 | 0.18750 | 0.3900 / 0.2645 | 0.4129 / 0.2748 | 0.1028 / 0.0378 | 5.01 | 5.11 |
-| 18.0 | 0.28125 | 0.8126 / 0.5618 | 0.8353 / 0.6718 | 0.5931 / 0.3057 | 9.01 | 8.94 |
-| 24.0 | 0.37500 | 0.9614 / 0.7826 | 0.9865 / 0.9217 | 0.9809 / 0.8100 | 11.01 | 12.78 |
+| `L_z` | Grid | `dx = dy` | `phi` P / S (S/P) | `R_loc` P / S (S/P) | `R_loc` S/P (`t≈24`) | `v_out` P / S (S/P) |
+|---:|---|---:|---:|---:|---:|---:|
+| 12.0 | `96 x 48 x 64` | 0.3333 | 0.18820 / 0.10420 (0.5537) | 0.03807 / 0.02160 (0.5674) | 0.5470 | 0.5868 / 0.0553 (0.0942) |
+| 12.0 | `144 x 72 x 64` | 0.2222 | 0.27624 / 0.12364 (0.4476) | 0.05600 / 0.02611 (0.4663) | 0.4432 | 0.7726 / 0.0790 (0.1022) |
+| 12.0 | `192 x 96 x 64` | 0.1667 | 0.34489 / 0.13451 (0.3900) | 0.06989 / 0.02886 (0.4129) | 0.3957 | 0.8878 / 0.0912 (0.1028) |
+| 12.0 | `288 x 144 x 64` | 0.1111 | 0.43693 / 0.14280 (0.3268) | 0.08752 / 0.03121 (0.3565) | 0.3540 | 1.0146 / 0.1114 (0.1098) |
+| 12.0 | `384 x 192 x 64` | 0.0833 | 0.48782 / 0.14563 (0.2985) | 0.09621 / 0.03192 (0.3318) | 0.3376 | 1.0900 / 0.1256 (0.1152) |
+| 18.0 | `192 x 96 x 64` | 0.1667 | 0.36457 / 0.29626 (0.8126) | 0.06891 / 0.05757 (0.8353) | 0.8354 | 0.7738 / 0.4590 (0.5931) |
+| 18.0 | `288 x 144 x 64` | 0.1111 | 0.45211 / 0.36944 (0.8172) | 0.08551 / 0.07316 (0.8556) | 0.8462 | 0.9011 / 0.5944 (0.6596) |
+| 24.0 | `96 x 48 x 64` | 0.3333 | 0.21386 / 0.20463 (0.9568) | 0.03539 / 0.03464 (0.9787) | 0.9900 | 0.3763 / 0.3307 (0.8788) |
+| 24.0 | `144 x 72 x 64` | 0.2222 | 0.31130 / 0.29880 (0.9599) | 0.05381 / 0.05286 (0.9823) | 0.9884 | 0.5955 / 0.5699 (0.9569) |
+| 24.0 | `192 x 96 x 64` | 0.1667 | 0.38279 / 0.36800 (0.9614) | 0.06741 / 0.06649 (0.9865) | 0.9899 | 0.7231 / 0.7093 (0.9809) |
+| 24.0 | `288 x 144 x 64` | 0.1111 | 0.47092 / 0.45243 (0.9607) | 0.08353 / 0.08315 (0.9955) | 0.9960 | 0.8540 / 0.8515 (0.9971) |
+| 24.0 | `384 x 192 x 64` | 0.0833 | 0.51674 / 0.49516 (0.9582) | 0.09092 / 0.09108 (1.0017) | 1.0015 | 0.9250 / 0.9256 (1.0007) |
 
-- **Strong suppression for short domains (`L_z = 6, 12`):** Stationary line-tied ends strongly suppress `phi`, `R_loc`, and `v_out` at both `t = 26.0` and `t = 52.0`.
-- **Finite-time monotonic ordering in `L_z` (including equal time after boundary arrival):** All three S/P ratios increase strictly monotonically with `L_z` at `t = 26.0`, at `t = 52.0`, and at equal elapsed time after background Alfvén arrival `dt_arr = t - t_rt,Az,bg in {15, 20, 25, 30, 35, 38} t_A` (e.g., at `dt_arr = 30 t_A`: `phi` S/P `0.2280 -> 0.3791 -> 0.7122 -> 0.8856`). **The ratios have not saturated by `t = 52.0`** and continue drifting slowly downward; this is explicitly a finite-time result.
-- **Axial-resolution insensitivity (`dz` check at `t = 26.0`):** Refining `N_z` by 2×–4× (`Lz=6: Nz=128`, `Lz=12: Nz=128`, `Lz=24: Nz=128, 256`) shifts S/P ratios by at most `0.0049` (`phi`), `0.0059` (`R_loc`), and `0.0048` (`v_out`). At **matched `dz = 0.09375`** (`Lz = 6/12/24`, `Nz = 64/128/256`), `phi` S/P = `0.2204 -> 0.3950 -> 0.9613`, `R_loc` S/P = `0.2195 -> 0.4188 -> 0.9885`, and `v_out` S/P = `0.0482 -> 0.1075 -> 0.9851`.
-- **Alfvén transit-time scaling:** The onset of `> 1%` divergence in `R_loc` tracks the round-trip background guide-field Alfvén transit time `t_rt,Az,bg = (L_z - ell_x) / V_Az,bg` from the active X-line edges (`z = ±2`) to the ends (`z = ±L_z/2`) and back.
-
-## Scope and Explicit Limitations
-
-This study is strictly a **partial, finite-time** result relative to the full PC-003173 statement:
-- Stationary line-tying is approximated by ghost-cell reflection (antisymmetric `mx, my, mz, psi` and `Ex_ni, Ey_ni`; symmetric `rho, Bx, By, Bz, E` and `Ez_ni`).
-- No driven footpoint motion, no twisted kink-unstable flux ropes, no Hall or kinetic physics (`d_i = 0`), and no 3D field-line mapping or connectivity-region flux-transfer rate are included.
-- S/P ratios are still drifting downward at `t = 52.0 t_A`; late-time periodic runs show `max_divB_all` rising to `0.0289` and `dm` reaching `+0.1618` (vs `<= 0.00763` and `dm in [-0.1135, 0.0031]` for `t <= 26.0`).
-- Axial resolution (`dz`) is checked up to `N_z = 256` (`dz = 0.09375` matched across `L_z = 6, 12, 24`); transverse spacing `dx = dy = 1/6` is fixed.
-- The solver adapts a local PC-1310 3D resistive-Hall MHD finite-volume code (see header comment in `data/solve.cpp.gz`; `solve_ext.cpp.gz` adds only CLI overrides and matches `solve.cpp.gz` identically before `main()`).
+- **Suppression magnitude with transverse uncertainty (`t = 26.0`):**
+  - `L_z = 12`: **`phi` S/P = `0.299 ± 0.028`** (~70% suppression; `192→384` range `0.3900→0.2985`), **`R_loc` S/P = `0.332 ± 0.025`** (~67% suppression; `192→384` range `0.4129→0.3318`), **`v_out` S/P = `0.115 ± 0.005`** (~88% suppression). Because periodic `R_loc` is still climbing `+9.9%` on `288→384`, the `L_z = 12` suppression is a conservative lower bound.
+  - `L_z = 18`: `phi` S/P `0.817 ± 0.005`, `R_loc` S/P `0.856 ± 0.020`, `v_out` S/P `0.660 ± 0.067` (`192→288`).
+  - `L_z = 24`: `phi` S/P **`0.958 ± 0.003`**, `R_loc` S/P **`1.002 ± 0.015`**, `v_out` S/P **`1.001 ± 0.020`** (`192→384`), negligible suppression at `t = 26.0`.
+- **Axial resolution (`dz`):** Max shift `<= 0.0059` up to `N_z = 256` (matched `dz = 0.09375`); `288 x 144` `N_z = 32` vs `64` shifts `L_z = 12` ratios by `0.012–0.020`.
+- **Extended horizon (`t = 52.0`):** Strictly monotonic in `L_z` at `t = 52.0` and at equal time after Alfvén arrival `dt_arr in {15..38} t_A`; ratios have **not** saturated by `t = 52.0` (finite-time result).
+- **Diagnostics verified:** `solve_trans.cpp` replays `solve.cpp` bit-for-bit on `192 x 96 x 64` (`max_err = 0.00e+00`), and fixed-box `R_loc_phys` (`|x|,|y| <= 0.5`) matches `R_loc` identically (`0.00e+00`) across all 24 new runs.
 
 ## Reproducible Verification
 
@@ -35,14 +37,9 @@ This study is strictly a **partial, finite-time** result relative to the full PC
 sh verify.sh
 ```
 
-`verify.py` uses only the Python 3 standard library, validates all 27/27 SHA-256 digests and byte counts against `data/manifest.json`, checks `solve.cpp` / `solve_ext.cpp` equivalence, verifies all 24 runs (`phi = R_glob * L_z`, `sum(Epar)*dz = phi`, `t=26` match), and confirms strict monotonicity at `t=26`, `t=52`, `dt_arr in {15,20,25,30,35,38}`, and matched `dz = 0.09375` (max axial refinement shift `<= 0.0059`).
-- `check_output.txt` SHA-256: `2aa258b417f6d3a6ef2f688c8e81ddd9541545e22665da3c277337a5b5c441dd`
+Pure Python 3 standard library only: verifies 52/52 manifest SHA-256 digests and byte counts, 48/48 runs, bit-exact replay, `R_loc_phys` agreement, and strict monotonicity across all horizons and resolutions (`check_output.txt` SHA-256: `65d86028307fba88b3583b3f13960022e29ca174254c8d4e1745de3247a64557`).
 
 ## Contents
 
-- `proof.md` — Model specification, boundary conditions, quantitative analysis, and limitations
-- `log.md` — Run inventory and verification log
-- `candidate.json` — Machine-readable summary of verified results and limitations
-- `verify.py` / `verify.sh` — Pure Python 3 stdlib verifier
-- `check_output.txt` — Captured deterministic output of `sh verify.sh`
-- `data/` — Lossless gzipped `problem.json.gz`, `solve.cpp.gz`, `results_0.json.gz`–`results_7.json.gz`, and `manifest.json`
+- `proof.md`, `log.md`, `candidate.json`, `verify.py`, `verify.sh`, `check_output.txt`
+- `data/` — 52 lossless `gzip -n -9` archives (~365 KiB total) indexed in `data/manifest.json`

@@ -1,32 +1,48 @@
 PC-003173 VERIFICATION: PASS
-manifest_artifacts: 27 (all SHA-256 and byte counts verified; solve_ext.cpp physics identical to solve.cpp)
-runs_verified: 24 (8 baseline t=[0,26], 8 extended t=[0,52], 8 axial-resolution t=[0,26]; all finite_ok=true)
-fixed_params: Lx=32.0 Ly=16.0 Bg=0.7 di=0.0 ell_x=4.0 eta_b=0.004 eta_0=0.036 nu=0.004
+manifest_artifacts: 52 (all SHA-256 and byte counts verified)
+runs_verified: 48 (8 baseline t=[0,26], 8 extended t=[0,52], 8 axial-res, 24 transverse-res; all finite_ok=true)
+solve_trans_replay: max_err=0.00e+00 (bit-exact on 192x96x64 Lz=12,24 P/S); max|R_loc_phys-R_loc|=0.00e+00
 alfven_speeds_z: v_Az_bg=1.565248 v_Az_sheet=0.639010
 pairwise_convergence_t26:
-  Lz= 6.0 dz=0.09375 | P_steps=3746 S_steps=3509 | phi_f(P/S)=0.292854/0.064535 (S/P=0.2204) | Rloc_f(P/S)=0.068075/0.014942 (S/P=0.2195) | vout_f(P/S)=1.3410/0.0646 (S/P=0.0482) | t_1%/t_5%= 2.51/ 2.76 | t_rt_bg/sh= 1.28/ 3.13
-  Lz=12.0 dz=0.18750 | P_steps=1955 S_steps=1965 | phi_f(P/S)=0.344889/0.134513 (S/P=0.3900) | Rloc_f(P/S)=0.069890/0.028858 (S/P=0.4129) | vout_f(P/S)=0.8878/0.0912 (S/P=0.1028) | t_1%/t_5%= 5.01/ 8.51 | t_rt_bg/sh= 5.11/12.52
-  Lz=18.0 dz=0.28125 | P_steps=1935 S_steps=1950 | phi_f(P/S)=0.364570/0.296261 (S/P=0.8126) | Rloc_f(P/S)=0.068914/0.057566 (S/P=0.8353) | vout_f(P/S)=0.7738/0.4590 (S/P=0.5931) | t_1%/t_5%= 9.01/16.00 | t_rt_bg/sh= 8.94/21.91
-  Lz=24.0 dz=0.37500 | P_steps=1934 S_steps=1935 | phi_f(P/S)=0.382791/0.368000 (S/P=0.9614) | Rloc_f(P/S)=0.067406/0.066495 (S/P=0.9865) | vout_f(P/S)=0.7231/0.7093 (S/P=0.9809) | t_1%/t_5%=11.01/ none | t_rt_bg/sh=12.78/31.30
-extended_horizon_t52 (match vs archived t=26: max_dphi=3.60e-05 max_dRloc=1.40e-05 max_dvout=2.84e-04):
-  Lz= 6.0 | P_steps=9962 S_steps=7064 | phi_52(P/S)=0.270952/0.047079 (S/P=0.1738) | Rloc_52(P/S)=0.062258/0.010496 (S/P=0.1686) | vout_52(P/S)=1.4836/0.0408 (S/P=0.0275)
-  Lz=12.0 | P_steps=4756 S_steps=3935 | phi_52(P/S)=0.354968/0.093881 (S/P=0.2645) | Rloc_52(P/S)=0.070121/0.019270 (S/P=0.2748) | vout_52(P/S)=1.5322/0.0578 (S/P=0.0378)
-  Lz=18.0 | P_steps=4401 S_steps=4064 | phi_52(P/S)=0.388725/0.218367 (S/P=0.5618) | Rloc_52(P/S)=0.068121/0.045762 (S/P=0.6718) | vout_52(P/S)=1.3964/0.4268 (S/P=0.3057)
-  Lz=24.0 | P_steps=4241 S_steps=4107 | phi_52(P/S)=0.436320/0.341475 (S/P=0.7826) | Rloc_52(P/S)=0.067858/0.062544 (S/P=0.9217) | vout_52(P/S)=1.1385/0.9222 (S/P=0.8100)
-equal_time_after_arrival_t_minus_t_rt_bg:
-  dt_arr=15 (phi/Rloc/vout S/P): Lz6[0.3086/0.3015/0.2139] Lz12[0.5332/0.5315/0.2300] Lz18[0.8313/0.8354/0.6545] Lz24[0.9512/0.9680/0.9239]
-  dt_arr=20 (phi/Rloc/vout S/P): Lz6[0.2706/0.2785/0.0923] Lz12[0.3925/0.3951/0.1105] Lz18[0.7455/0.7795/0.5496] Lz24[0.9344/0.9637/0.8746]
-  dt_arr=25 (phi/Rloc/vout S/P): Lz6[0.2213/0.2190/0.0496] Lz12[0.3640/0.3816/0.1091] Lz18[0.7204/0.8071/0.5079] Lz24[0.9083/0.9675/0.8104]
-  dt_arr=30 (phi/Rloc/vout S/P): Lz6[0.2280/0.2247/0.0527] Lz12[0.3791/0.3867/0.1141] Lz18[0.7122/0.8424/0.4903] Lz24[0.8856/0.9810/0.7276]
-  dt_arr=35 (phi/Rloc/vout S/P): Lz6[0.2200/0.2214/0.0469] Lz12[0.4094/0.4342/0.0839] Lz18[0.6767/0.8102/0.4083] Lz24[0.8305/0.9384/0.7077]
-  dt_arr=38 (phi/Rloc/vout S/P): Lz6[0.1965/0.1907/0.0238] Lz12[0.3714/0.3859/0.0534] Lz18[0.6431/0.7736/0.4013] Lz24[0.7952/0.9222/0.7691]
-axial_resolution_checks_t26 (max shifts vs Nz=64: dphi=0.0049 dRloc=0.0059 dvout=0.0048):
-  Lz6_Nz128  dz=0.04688 | P_steps=7496 S_steps=7021 | phi S/P=0.2208 (d=0.0004) | Rloc S/P=0.2195 (d=0.0000) | vout S/P=0.0494 (d=0.0013) | max_divB=0.00381
-  Lz12_Nz128 dz=0.09375 | P_steps=3477 S_steps=3496 | phi S/P=0.3950 (d=0.0049) | Rloc S/P=0.4188 (d=0.0059) | vout S/P=0.1075 (d=0.0048) | max_divB=0.00542
-  Lz24_Nz128 dz=0.18750 | P_steps=1936 S_steps=1939 | phi S/P=0.9617 (d=0.0003) | Rloc S/P=0.9883 (d=0.0018) | vout S/P=0.9846 (d=0.0037) | max_divB=0.00490
-  Lz24_Nz256 dz=0.09375 | P_steps=3442 S_steps=3450 | phi S/P=0.9613 (d=0.0001) | Rloc S/P=0.9885 (d=0.0020) | vout S/P=0.9851 (d=0.0042) | max_divB=0.00399
-matched_dz_0p09375 (Lz=6/12/24): phi=[0.2204, 0.3950, 0.9613] Rloc=[0.2195, 0.4188, 0.9885] vout=[0.0482, 0.1075, 0.9851]
-monotonic_checks: PASS (strictly increasing in Lz at t=26, t=52, dt_arr={15,20,25,30,35,38}, and matched dz=0.09375)
-diagnostics_envelope_t26: max_divB_all=0.007633 dm=[-0.113515, 0.003063] dE=[-0.102819, 0.003119]
-diagnostics_envelope_t52: max_divB_all=0.028915 dm=[-0.132413, 0.161759] dE=[-0.143024, 0.090579]
-scope: PARTIAL (finite-time result; ratios still drifting down at t=52; stationary ghost-cell line-tying proxy; resistive MHD di=0; no driven footpoints, kinked flux rope, or 3D field-line mapping)
+  Lz= 6.0 dz=0.09375 | phi=0.292854/0.064535 (S/P=0.2204) | Rloc=0.068075/0.014942 (S/P=0.2195) | vout=1.3410/0.0646 (S/P=0.0482) | t_1%= 2.51 t_rt_bg= 1.28
+  Lz=12.0 dz=0.18750 | phi=0.344889/0.134513 (S/P=0.3900) | Rloc=0.069890/0.028858 (S/P=0.4129) | vout=0.8878/0.0912 (S/P=0.1028) | t_1%= 5.01 t_rt_bg= 5.11
+  Lz=18.0 dz=0.28125 | phi=0.364570/0.296261 (S/P=0.8126) | Rloc=0.068914/0.057566 (S/P=0.8353) | vout=0.7738/0.4590 (S/P=0.5931) | t_1%= 9.01 t_rt_bg= 8.94
+  Lz=24.0 dz=0.37500 | phi=0.382791/0.368000 (S/P=0.9614) | Rloc=0.067406/0.066495 (S/P=0.9865) | vout=0.7231/0.7093 (S/P=0.9809) | t_1%=11.01 t_rt_bg=12.78
+extended_horizon_t52 (max_t26_diff phi=3.60e-05 Rloc=1.40e-05 vout=2.84e-04):
+  Lz= 6.0 | phi_52 S/P=0.1738 | Rloc_52 S/P=0.1686 | vout_52 S/P=0.0275
+  Lz=12.0 | phi_52 S/P=0.2645 | Rloc_52 S/P=0.2748 | vout_52 S/P=0.0378
+  Lz=18.0 | phi_52 S/P=0.5618 | Rloc_52 S/P=0.6718 | vout_52 S/P=0.3057
+  Lz=24.0 | phi_52 S/P=0.7826 | Rloc_52 S/P=0.9217 | vout_52 S/P=0.8100
+axial_resolution_checks_t26 (max_shift phi=0.0049 Rloc=0.0059 vout=0.0048):
+  Lz6_Nz128  dz=0.04688 | phi S/P=0.2208 (d=0.0004) | Rloc S/P=0.2195 (d=0.0000) | vout S/P=0.0494 (d=0.0013)
+  Lz12_Nz128 dz=0.09375 | phi S/P=0.3950 (d=0.0049) | Rloc S/P=0.4188 (d=0.0059) | vout S/P=0.1075 (d=0.0048)
+  Lz24_Nz128 dz=0.18750 | phi S/P=0.9617 (d=0.0003) | Rloc S/P=0.9883 (d=0.0018) | vout S/P=0.9846 (d=0.0037)
+  Lz24_Nz256 dz=0.09375 | phi S/P=0.9613 (d=0.0001) | Rloc S/P=0.9885 (d=0.0020) | vout S/P=0.9851 (d=0.0042)
+transverse_resolution_checks_t26:
+  Lz12_96x48_64    dx=0.3333 dz=0.1875 | phi=0.18820/0.10420 (0.5537) | Rloc=0.03807/0.02160 (0.5674, phys=0.5674) | vout=0.5868/0.0553 (0.0942) | divB=0.00616
+  Lz12_144x72_64   dx=0.2222 dz=0.1875 | phi=0.27624/0.12364 (0.4476) | Rloc=0.05600/0.02611 (0.4663, phys=0.4663) | vout=0.7726/0.0790 (0.1022) | divB=0.00719
+  Lz12_192x96_64   dx=0.1667 dz=0.1875 | phi=0.34489/0.13451 (0.3900) | Rloc=0.06989/0.02886 (0.4129, phys=0.4129) | vout=0.8878/0.0912 (0.1028) | divB=0.00720
+  Lz12_288x144_32  dx=0.1111 dz=0.3750 | phi=0.43718/0.13724 (0.3139) | Rloc=0.08729/0.02934 (0.3361, phys=0.3361) | vout=1.0071/0.0986 (0.0979) | divB=0.00710
+  Lz12_288x144_64  dx=0.1111 dz=0.1875 | phi=0.43693/0.14280 (0.3268) | Rloc=0.08752/0.03121 (0.3565, phys=0.3565) | vout=1.0146/0.1114 (0.1098) | divB=0.00715
+  Lz12_384x192_64  dx=0.0833 dz=0.1875 | phi=0.48782/0.14563 (0.2985) | Rloc=0.09621/0.03192 (0.3318, phys=0.3318) | vout=1.0900/0.1256 (0.1152) | divB=0.00723
+  Lz18_288x144_64  dx=0.1111 dz=0.2812 | phi=0.45211/0.36944 (0.8172) | Rloc=0.08551/0.07316 (0.8556, phys=0.8556) | vout=0.9011/0.5944 (0.6596) | divB=0.00455
+  Lz24_96x48_64    dx=0.3333 dz=0.3750 | phi=0.21386/0.20463 (0.9568) | Rloc=0.03539/0.03464 (0.9787, phys=0.9787) | vout=0.3763/0.3307 (0.8788) | divB=0.00528
+  Lz24_144x72_64   dx=0.2222 dz=0.3750 | phi=0.31130/0.29880 (0.9599) | Rloc=0.05381/0.05286 (0.9823, phys=0.9823) | vout=0.5955/0.5699 (0.9569) | divB=0.00392
+  Lz24_192x96_64   dx=0.1667 dz=0.3750 | phi=0.38279/0.36800 (0.9614) | Rloc=0.06741/0.06649 (0.9865, phys=0.9865) | vout=0.7231/0.7093 (0.9809) | divB=0.00330
+  Lz24_288x144_64  dx=0.1111 dz=0.3750 | phi=0.47092/0.45243 (0.9607) | Rloc=0.08353/0.08315 (0.9955, phys=0.9955) | vout=0.8540/0.8515 (0.9971) | divB=0.00330
+  Lz24_384x192_64  dx=0.0833 dz=0.3750 | phi=0.51674/0.49516 (0.9582) | Rloc=0.09092/0.09108 (1.0017, phys=1.0017) | vout=0.9250/0.9256 (1.0007) | divB=0.00332
+transverse_resolution_ratios_t24:
+  Lz12_96x48_64    | phi=0.5567 | Rloc=0.5470 | vout=0.1236
+  Lz12_144x72_64   | phi=0.4518 | Rloc=0.4432 | vout=0.1375
+  Lz12_192x96_64   | phi=0.4011 | Rloc=0.3957 | vout=0.1459
+  Lz12_288x144_32  | phi=0.3475 | Rloc=0.3507 | vout=0.1460
+  Lz12_288x144_64  | phi=0.3528 | Rloc=0.3540 | vout=0.1498
+  Lz12_384x192_64  | phi=0.3326 | Rloc=0.3376 | vout=0.1470
+  Lz18_288x144_64  | phi=0.8318 | Rloc=0.8462 | vout=0.7230
+  Lz24_96x48_64    | phi=0.9767 | Rloc=0.9900 | vout=0.9797
+  Lz24_144x72_64   | phi=0.9791 | Rloc=0.9884 | vout=1.0074
+  Lz24_192x96_64   | phi=0.9801 | Rloc=0.9899 | vout=1.0095
+  Lz24_288x144_64  | phi=0.9801 | Rloc=0.9960 | vout=1.0101
+  Lz24_384x192_64  | phi=0.9787 | Rloc=1.0015 | vout=1.0114
+monotonic_checks: PASS (strictly increasing in Lz at t=26, t=52, dt_arr={15..38}, matched dz=0.09375, and across 96x48..384x192)
+scope: PARTIAL (finite-time result; stationary ghost-cell line-tying proxy; resistive MHD di=0; no driven footpoints, kinked flux rope, or 3D field-line mapping)

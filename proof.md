@@ -4,106 +4,92 @@
 
 This note documents a **partial computational sensitivity study** for PC-003173 (*Impact of three-dimensional line-tying and non-periodic driven boundaries on magnetic reconnection*, posed in Ji et al., *Nature Reviews Physics* 4, 263–282 (2022), [arXiv:2202.09004](https://arxiv.org/abs/2202.09004), [doi:10.1038/s42254-021-00419-x](https://doi.org/10.1038/s42254-021-00419-x); restated as open in *The FLARE Facility*, [arXiv:2608.17332](https://arxiv.org/abs/2608.17332)). Recent 3D kinetic PKPM simulations by Pawlak, Juno, & TenBarge ([arXiv:2603.05855](https://arxiv.org/abs/2603.05855)) studied line-tied relaxation of two flux ropes at laboratory (LAPD) scales while leaving kink-unstable, driven, and multiscale regimes open.
 
-Here we isolate a single controlled question in 3D compressible resistive MHD (`d_i = 0`): **at fixed upstream parameters, guide field, and localized X-line perturbation, how does replacing periodic axial ends with a stationary line-tying ghost-cell approximation alter the evolution of the reconnection electric field and exhaust outflow as a function of axial domain length `L_z`?**
+Here we isolate a single controlled question in 3D compressible resistive MHD (`d_i = 0`): **at fixed upstream parameters, guide field, and localized X-line perturbation, how does replacing periodic axial ends with a stationary line-tying ghost-cell approximation alter the evolution of the reconnection electric field and exhaust outflow as a function of axial domain length `L_z` — and how sensitive are those ratios to both axial (`N_z`) and transverse (`N_x x N_y`) grid resolution?**
 
 We explicitly do **not** claim to solve: (i) driven footpoint motion, (ii) kink onset of twisted flux ropes, (iii) Hall or kinetic effects, or (iv) 3D field-line mapping and flux transfer between magnetic-connectivity regions.
 
 ## 2. Numerical Model and Boundary Conditions
 
-The archived source `data/solve.cpp.gz` adapts a local PC-1310 3D compressible resistive-Hall MHD solver using Dedner GLM divergence cleaning (Dedner et al., *J. Comput. Phys.* 175(2), 645–673 (2002), [doi:10.1006/jcph.2001.6961](https://doi.org/10.1006/jcph.2001.6961)), second-order MUSCL (van Leer limiter) Rusanov/LLF finite-volume fluxes, and SSP-RK2 time integration. The PC-3173 configuration (`FLUID_PC=3173`) fixes:
+The archived sources (`data/solve.cpp.gz`, `data/solve_ext.cpp.gz`, `data/solve_trans.cpp.gz`) adapt a local PC-1310 3D compressible resistive-Hall MHD solver using Dedner GLM divergence cleaning (Dedner et al., *J. Comput. Phys.* 175(2), 645–673 (2002), [doi:10.1006/jcph.2001.6961](https://doi.org/10.1006/jcph.2001.6961)), second-order MUSCL (van Leer limiter) Rusanov/LLF finite-volume fluxes, and SSP-RK2 time integration. The PC-3173 configuration (`FLUID_PC=3173`) fixes:
 
-- Grid: `N_x × N_y × N_z = 192 × 96 × 64` (so `dx = dy = 1/6 ≈ 0.1667`, while `dz = L_z / 64`).
-- Transverse domain: `L_x = 32.0`, `L_y = 16.0` (in units of Harris sheet half-width `w_0 = 1`).
-- Axial sweep: `L_z = 6(1 + floor(id/2)) in {6, 12, 18, 24}`, paired with `tied = id mod 2 in {0, 1}`.
-- Plasma & resistivity: `B_0 = 1.0`, `B_g = 0.7`, `beta_bg = 0.4`, `rho_bg = 0.2`, `d_i = 0.0`, `eta_b = 0.004`, `eta_0 = 0.036`, `nu = 0.004`, `gamma = 5/3`, `t_end = 26.0`, `diag_dt = 0.25`.
-- Initial state: isothermal Harris sheet with background density `rho_bg = 0.2` (peak total density `rho = 1.2` at `y = 0` since `p_bg = 0.5 * 0.4 = 0.2`, `T_0 = 1.0`, `dP = 0.5`), seeded by a GEM-like flux perturbation (`eps_b = 0.08`) multiplied by an axial envelope `f(z)` of active length `ell_x = 4.0` and taper width `dz_taper = 0.8`.
+- Baseline grid: `N_x x N_y x N_z = 192 x 96 x 64` (`dx = dy = 1/6 ≈ 0.1667`, `dz = L_z / 64`), extended axially up to `N_z = 256` and transversely from `96 x 48` (`dx = dy = 1/3`) to **`384 x 192` (`dx = dy = 1/12`, 4× transverse refinement)**.
+- Transverse domain: `L_x = 32.0`, `L_y = 16.0` (units of Harris sheet half-width `w_0 = 1`).
+- Axial sweep: `L_z in {6, 12, 18, 24}`, paired with periodic (`P`) vs stationary line-tied (`S`).
+- Plasma & resistivity: `B_0 = 1.0`, `B_g = 0.7`, `beta_bg = 0.4`, `rho_bg = 0.2`, `d_i = 0.0`, `eta_b = 0.004`, `eta_0 = 0.036`, `nu = 0.004`, `gamma = 5/3`, `t_end = 26.0` (extended to `52.0` for baseline `N_z = 64`), `diag_dt = 0.25`.
+- Initial state: isothermal Harris sheet (`rho_bg = 0.2`, peak `rho = 1.2` at `y = 0`), seeded by a GEM-like flux perturbation (`eps_b = 0.08`) with axial envelope `ell_x = 4.0`, `dz_taper = 0.8`.
 
-Transverse boundary conditions are identical across all 8 runs: zero-gradient outflow in `x` and conducting wall in `y` (`v_y = B_y = psi = 0`). Along `z`:
+Transverse boundary conditions: zero-gradient outflow in `x`, conducting wall in `y`. Axial boundary conditions: periodic wrap (`periodic_ends`), or antisymmetric `(m_x, m_y, m_z, psi, E_x,ni, E_y,ni)` and symmetric `(rho, B_x, B_y, B_z, E, E_z,ni)` ghost cells (`stationary_ends`).
 
-- **Periodic (`periodic_ends`, even `task_id`):** periodic wrap for all 9 conserved variables `(rho, m_x, m_y, m_z, B_x, B_y, B_z, E, psi)` and non-ideal electric field `E_ni`.
-- **Stationary line-tied proxy (`stationary_ends`, odd `task_id`):** antisymmetric ghost cells for momentum and divergence-cleaning scalar `(m_x, m_y, m_z, psi)` and symmetric for `(rho, B_x, B_y, B_z, E)`; antisymmetric tangential non-ideal electric field `(E_x,ni, E_y,ni)` and symmetric `E_z,ni`; clamped MUSCL stencil indices at `k = 0` and `k = N_z`.
+`solve_trans.cpp.gz` adds only `--Nx`, `--Ny` CLI overrides and an extra fixed-physical-box diagnostic `R_loc_phys` / `phi_phys` over `|x| <= 0.5, |y| <= 0.5` (alongside the untouched `±2`-cell `R_loc` / `phi`). On `192 x 96 x 64` (`L_z = 12, 24`, P and S), `solve_trans.cpp` reproduces the archived `solve.cpp` baselines **bit-for-bit** (`max |dphi| = max |dR_loc| = max |dv_out| = 0.00e+00`), and `max |R_loc_phys - R_loc| = 0.00e+00` across all 24 transverse-resolution runs (`96 x 48` through `384 x 192`).
 
-## 3. Verified Quantitative Results
+## 3. Verified Quantitative Results (48 Runs, All `finite_ok = true`)
 
-All 24 runs (`8` baseline `t_end = 26.0`, `8` extended `t_end = 52.0`, and `8` axial-resolution checks at `t_end = 26.0`) completed with `finite_ok = true`. Key diagnostics satisfy the exact identities `phi(t) = R_glob(t) * L_z` and (at the peak active-rate snapshot) `phi_rate_peak = sum_k E_par(z_k) * dz` to within output precision (`< 2e-6`). `solve_ext.cpp` is verified to match `solve.cpp` identically prior to `main()` (adding only CLI overrides for `Nz`, `Lz`, `tied`, `t_end`, `diag_dt`, `max_steps`, and `label`), and reproduces the archived `t = 26.0` baseline within `max |dphi| = 3.60e-05`, `max |dR_loc| = 1.40e-05`, and `max |dv_out| = 2.84e-04` (snapshot-time rounding).
+### 3.1 Final-state comparison (`t = 26.0 t_A`, `192 x 96 x 64`)
 
-### 3.1 Final-state comparison (`t = 26.0 t_A`, `N_z = 64`)
-
-| `L_z` | `dz` | `L_z / ell_x` | `steps` (P / S) | `phi` P / S (S/P) | `R_loc` P / S (S/P) | `v_out` P / S (S/P) | `dm` P / S | `dE` P / S |
-|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 6.0 | 0.09375 | 1.5 | 3746 / 3509 | 0.292854 / 0.064535 (0.2204) | 0.068075 / 0.014942 (0.2195) | 1.3410 / 0.0646 (0.0482) | -0.1135 / -0.0037 | -0.1028 / -0.0024 |
-| 12.0 | 0.18750 | 3.0 | 1955 / 1965 | 0.344889 / 0.134513 (0.3900) | 0.069890 / 0.028858 (0.4129) | 0.8878 / 0.0912 (0.1028) | -0.0635 / +0.0031 | -0.0507 / +0.0031 |
-| 18.0 | 0.28125 | 4.5 | 1935 / 1950 | 0.364570 / 0.296261 (0.8126) | 0.068914 / 0.057566 (0.8353) | 0.7738 / 0.4590 (0.5931) | -0.0429 / -0.0186 | -0.0342 / -0.0142 |
-| 24.0 | 0.37500 | 6.0 | 1934 / 1935 | 0.382791 / 0.368000 (0.9614) | 0.067406 / 0.066495 (0.9865) | 0.7231 / 0.7093 (0.9809) | -0.0322 / -0.0347 | -0.0258 / -0.0281 |
-
-### 3.2 Peak diagnostics over `0 <= t <= 26.0`
-
-- `L_z = 6`: Periodic reaches `R_active_peak = 0.049050` at `t_peak = 20.25` (`R_loc_max = 0.069433`), whereas stationary decays from its initial `t_peak = 0.0` value `R_active_peak = 0.026174` (`R_loc_max = 0.037191`, S/P = `0.5356`).
-- `L_z = 12`: Periodic reaches `R_active_peak = 0.039568` at `t_peak = 24.01` (`R_loc_max = 0.070911`), while stationary peaks early at `t_peak = 6.01` with `R_active_peak = 0.021119` (`R_loc_max = 0.041303`, S/P = `0.5825`).
-- `L_z = 18`: Both peak at `t_peak = 26.00`; `R_active_peak` is `0.038623` (P) vs `0.033940` (S), `R_loc_max` is `0.069077` (P) vs `0.057566` (S, S/P = `0.8334`).
-- `L_z = 24`: Both peak at `t_peak = 26.00`; `R_active_peak` is `0.039326` (P) vs `0.038332` (S), `R_loc_max` is `0.067406` (P) vs `0.066495` (S, S/P = `0.9865`).
-
-### 3.3 Causal consistency with axial Alfvén transit time
-
-In the initial state, the guide-field Alfvén speed is `V_Az,bg = B_g / sqrt(rho_bg) = 0.7 / sqrt(0.2) ≈ 1.565 V_A0` in the upstream background and `V_Az,sheet = 0.7 / sqrt(1.2) ≈ 0.639 V_A0` at the sheet center. For a perturbation leaving the active X-line edges (`z = ±2`) to travel to the ends (`z = ±L_z/2`) and return, the total path length is `L_z - ell_x`:
-
-| `L_z` | Path `L_z - ell_x` | `t_rt,Az,bg` | `t_rt,Az,sheet` | First `|S-P|/P > 1%` (`R_loc`) | First `|S-P|/P > 5%` (`R_loc`) | Max `|S-P|/P` (`R_loc` / `phi`) |
+| `L_z` | `dz` | `phi` P / S (S/P) | `R_loc` P / S (S/P) | `v_out` P / S (S/P) | `t_1%` (`R_loc`) | `t_rt,Az,bg` |
 |---:|---:|---:|---:|---:|---:|---:|
-| 6.0 | 2.0 | 1.28 | 3.13 | 2.51 | 2.76 | 0.7805 / 0.7796 |
-| 12.0 | 8.0 | 5.11 | 12.52 | 5.01 | 8.51 | 0.6135 / 0.6100 |
-| 18.0 | 14.0 | 8.94 | 21.91 | 9.01 | 16.00 | 0.1786 / 0.1874 |
-| 24.0 | 20.0 | 12.78 | 31.30 | 11.01 | none | 0.0302 / 0.0386 |
+| 6.0 | 0.09375 | 0.292854 / 0.064535 (0.2204) | 0.068075 / 0.014942 (0.2195) | 1.3410 / 0.0646 (0.0482) | 2.51 | 1.28 |
+| 12.0 | 0.18750 | 0.344889 / 0.134513 (0.3900) | 0.069890 / 0.028858 (0.4129) | 0.8878 / 0.0912 (0.1028) | 5.01 | 5.11 |
+| 18.0 | 0.28125 | 0.364570 / 0.296261 (0.8126) | 0.068914 / 0.057566 (0.8353) | 0.7738 / 0.4590 (0.5931) | 9.01 | 8.94 |
+| 24.0 | 0.37500 | 0.382791 / 0.368000 (0.9614) | 0.067406 / 0.066495 (0.9865) | 0.7231 / 0.7093 (0.9809) | 11.01 | 12.78 |
 
-For `L_z >= 12`, the first `> 1%` divergence agrees closely with `t_rt,Az,bg` (slightly earlier at `L_z = 24` due to finite `dz_taper = 0.8` and fast magnetosonic speed exceeding `V_Az,bg`). At `L_z = 24`, the slower sheet-center round-trip time (`31.3 t_A`) exceeds `t_end = 26.0 t_A`, consistent with `R_loc` and `phi` never diverging by more than `3.9%` during `t <= 26.0`.
+### 3.2 Extended horizon (`t_end = 52.0 t_A`, `192 x 96 x 64`) and equal-time-after-arrival
 
-### 3.4 Extended horizon (`t_end = 52.0 t_A`) and equal-time-after-arrival comparison
+At `t = 52.0`, S/P ratios remain strictly increasing with `L_z`: `L_z = 6/12/18/24` give `phi` S/P = `0.1738 / 0.2645 / 0.5618 / 0.7826`, `R_loc` S/P = `0.1686 / 0.2748 / 0.6718 / 0.9217`, and `v_out` S/P = `0.0275 / 0.0378 / 0.3057 / 0.8100`. Comparing at equal elapsed time after background guide-field Alfvén arrival (`dt_arr = t - t_rt,Az,bg in {15, 20, 25, 30, 35, 38} t_A`), all three ratios stay strictly increasing at every `dt_arr` checked. **Non-saturation:** the ratios continue drifting slowly downward past `t = 52.0`, so the monotonic ordering is explicitly a **finite-time** result.
 
-To test whether the monotonic ordering depends on evaluating all boxes at a single early time `t = 26.0`, all 8 `N_z = 64` runs were rerun to `t_end = 52.0 t_A` (`209` snapshots each, `ext_t52_0.json.gz`–`ext_t52_7.json.gz`):
+### 3.3 Axial resolution check (`192 x 96`, `t_end = 26.0 t_A`)
 
-| `L_z` | `steps` (P / S) | `phi` P / S (S/P) at `t=52` | `R_loc` P / S (S/P) at `t=52` | `v_out` P / S (S/P) at `t=52` |
-|---:|---:|---:|---:|---:|
-| 6.0 | 9962 / 7064 | 0.270952 / 0.047079 (0.1738) | 0.062258 / 0.010496 (0.1686) | 1.4836 / 0.0408 (0.0275) |
-| 12.0 | 4756 / 3935 | 0.354968 / 0.093881 (0.2645) | 0.070121 / 0.019270 (0.2748) | 1.5322 / 0.0578 (0.0378) |
-| 18.0 | 4401 / 4064 | 0.388725 / 0.218367 (0.5618) | 0.068121 / 0.045762 (0.6718) | 1.3964 / 0.4268 (0.3057) |
-| 24.0 | 4241 / 4107 | 0.436320 / 0.341475 (0.7826) | 0.067858 / 0.062544 (0.9217) | 1.1385 / 0.9222 (0.8100) |
+| `L_z` | `N_z` | `dz` | `phi` S/P (`|d|`) | `R_loc` S/P (`|d|`) | `v_out` S/P (`|d|`) |
+|---:|---:|---:|---:|---:|---:|
+| 6.0 | 128 | 0.04688 | 0.2208 (0.0004) | 0.2195 (0.0000) | 0.0494 (0.0013) |
+| 12.0 | 128 | 0.09375 | 0.3950 (0.0049) | 0.4188 (0.0059) | 0.1075 (0.0048) |
+| 24.0 | 128 | 0.18750 | 0.9617 (0.0003) | 0.9883 (0.0018) | 0.9846 (0.0037) |
+| 24.0 | 256 | 0.09375 | 0.9613 (0.0001) | 0.9885 (0.0020) | 0.9851 (0.0042) |
 
-Comparing at **equal elapsed time after background guide-field Alfvén arrival** (`dt_arr = t - t_rt,Az,bg`):
+Max axial-refinement shift is `<= 0.0059`. At matched `dz = 0.09375` (`L_z = 6/12/24`, `N_z = 64/128/256`), `phi` S/P = `0.2204 -> 0.3950 -> 0.9613`, `R_loc` S/P = `0.2195 -> 0.4188 -> 0.9885`, and `v_out` S/P = `0.0482 -> 0.1075 -> 0.9851`.
 
-| `dt_arr` (`t_A`) | `L_z = 6` (`phi` / `R_loc` / `v_out` S/P) | `L_z = 12` | `L_z = 18` | `L_z = 24` |
-|---:|---:|---:|---:|---:|
-| 15 | 0.3086 / 0.3015 / 0.2139 | 0.5332 / 0.5315 / 0.2300 | 0.8313 / 0.8354 / 0.6545 | 0.9512 / 0.9680 / 0.9239 |
-| 20 | 0.2706 / 0.2785 / 0.0923 | 0.3925 / 0.3951 / 0.1105 | 0.7455 / 0.7795 / 0.5496 | 0.9344 / 0.9637 / 0.8746 |
-| 25 | 0.2213 / 0.2190 / 0.0496 | 0.3640 / 0.3816 / 0.1091 | 0.7204 / 0.8071 / 0.5079 | 0.9083 / 0.9675 / 0.8104 |
-| 30 | 0.2280 / 0.2247 / 0.0527 | 0.3791 / 0.3867 / 0.1141 | 0.7122 / 0.8424 / 0.4903 | 0.8856 / 0.9810 / 0.7276 |
-| 35 | 0.2200 / 0.2214 / 0.0469 | 0.4094 / 0.4342 / 0.0839 | 0.6767 / 0.8102 / 0.4083 | 0.8305 / 0.9384 / 0.7077 |
-| 38 | 0.1965 / 0.1907 / 0.0238 | 0.3714 / 0.3859 / 0.0534 | 0.6431 / 0.7736 / 0.4013 | 0.7952 / 0.9222 / 0.7691 |
+### 3.4 Transverse resolution convergence (`96 x 48` → `384 x 192`, `t_end = 26.0 t_A`)
 
-All three S/P ratios remain **strictly increasing with `L_z`** at `t = 52.0` and at every `dt_arr in {15, 20, 25, 30, 35, 38} t_A`. **Honest non-saturation statement:** the ratios have **not** saturated to a steady state by `t = 52.0` (e.g., at `L_z = 24`, `phi` S/P declines from `0.9614` at `t = 26` to `0.7826` at `t = 52`, and `R_loc` S/P declines from `0.9865` to `0.9217`); hence the observed monotonic approach to periodic evolution is explicitly a **finite-time** result over `t <= 52 t_A` (and `dt_arr <= 38 t_A`).
+To quantify transverse-grid dependence directly, we added **24 new runs** (`96 x 48`, `144 x 72`, `192 x 96` replay, `288 x 144`, and `384 x 192` — a **4× refinement** in `dx = dy` from `0.3333` down to `0.0833`) for `L_z = 12` (including `288 x 144 x 32` vs `64`), `L_z = 18` (`288 x 144`), and `L_z = 24`:
 
-### 3.5 Axial resolution convergence check (`t_end = 26.0 t_A`)
+| `L_z` | Grid (`N_x x N_y x N_z`) | `dx = dy` | `dz` | `phi` P / S (S/P) | `R_loc` P / S (S/P) | `R_loc` S/P (`t≈24.0`) | `v_out` P / S (S/P) | `max divB` |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|
+| 12.0 | `96 x 48 x 64` | 0.3333 | 0.1875 | 0.18820 / 0.10420 (0.5537) | 0.03807 / 0.02160 (0.5674) | 0.5470 | 0.5868 / 0.0553 (0.0942) | 0.00616 |
+| 12.0 | `144 x 72 x 64` | 0.2222 | 0.1875 | 0.27624 / 0.12364 (0.4476) | 0.05600 / 0.02611 (0.4663) | 0.4432 | 0.7726 / 0.0790 (0.1022) | 0.00719 |
+| 12.0 | `192 x 96 x 64` | 0.1667 | 0.1875 | 0.34489 / 0.13451 (0.3900) | 0.06989 / 0.02886 (0.4129) | 0.3957 | 0.8878 / 0.0912 (0.1028) | 0.00720 |
+| 12.0 | `288 x 144 x 32` | 0.1111 | 0.3750 | 0.43718 / 0.13724 (0.3139) | 0.08729 / 0.02934 (0.3361) | 0.3507 | 1.0071 / 0.0986 (0.0979) | 0.00710 |
+| 12.0 | **`288 x 144 x 64`** | 0.1111 | 0.1875 | 0.43693 / 0.14280 (**0.3268**) | 0.08752 / 0.03121 (**0.3565**) | **0.3540** | 1.0146 / 0.1114 (**0.1098**) | 0.00715 |
+| 12.0 | **`384 x 192 x 64`** | 0.0833 | 0.1875 | 0.48782 / 0.14563 (**0.2985**) | 0.09621 / 0.03192 (**0.3318**) | **0.3376** | 1.0900 / 0.1256 (**0.1152**) | 0.00723 |
+| 18.0 | `192 x 96 x 64` | 0.1667 | 0.2812 | 0.36457 / 0.29626 (0.8126) | 0.06891 / 0.05757 (0.8353) | 0.8354 | 0.7738 / 0.4590 (0.5931) | 0.00461 |
+| 18.0 | **`288 x 144 x 64`** | 0.1111 | 0.2812 | 0.45211 / 0.36944 (**0.8172**) | 0.08551 / 0.07316 (**0.8556**) | **0.8462** | 0.9011 / 0.5944 (**0.6596**) | 0.00455 |
+| 24.0 | `96 x 48 x 64` | 0.3333 | 0.3750 | 0.21386 / 0.20463 (0.9568) | 0.03539 / 0.03464 (0.9787) | 0.9900 | 0.3763 / 0.3307 (0.8788) | 0.00528 |
+| 24.0 | `144 x 72 x 64` | 0.2222 | 0.3750 | 0.31130 / 0.29880 (0.9599) | 0.05381 / 0.05286 (0.9823) | 0.9884 | 0.5955 / 0.5699 (0.9569) | 0.00392 |
+| 24.0 | `192 x 96 x 64` | 0.1667 | 0.3750 | 0.38279 / 0.36800 (0.9614) | 0.06741 / 0.06649 (0.9865) | 0.9899 | 0.7231 / 0.7093 (0.9809) | 0.00330 |
+| 24.0 | **`288 x 144 x 64`** | 0.1111 | 0.3750 | 0.47092 / 0.45243 (**0.9607**) | 0.08353 / 0.08315 (**0.9955**) | **0.9960** | 0.8540 / 0.8515 (**0.9971**) | 0.00330 |
+| 24.0 | **`384 x 192 x 64`** | 0.0833 | 0.3750 | 0.51674 / 0.49516 (**0.9582**) | 0.09092 / 0.09108 (**1.0017**) | **1.0015** | 0.9250 / 0.9256 (**1.0007**) | 0.00332 |
 
-To separate the `L_z` trend from the 4× variation in `dz = L_z / 64`, 8 additional runs were performed (`Lz = 6` at `N_z = 128`, `Lz = 12` at `N_z = 128`, and `Lz = 24` at `N_z = 128` and `256`), including an exact **matched `dz = 0.09375`** sequence across `L_z in {6, 12, 24}`:
+*(Fixed-box `R_loc_phys` over `|x|, |y| <= 0.5` matches `R_loc` identically to `0.00e+00` across all 24 new runs, confirming zero diagnostic-window drift.)*
 
-| `L_z` | `N_z` | `dz` | `steps` (P / S) | `phi` S/P (`|diff|` vs `N_z=64`) | `R_loc` S/P (`|diff|`) | `v_out` S/P (`|diff|`) | `max divB` |
-|---:|---:|---:|---:|---:|---:|---:|---:|
-| 6.0 | 64 | 0.09375 | 3746 / 3509 | 0.2204 (baseline) | 0.2195 (baseline) | 0.0482 (baseline) | 0.00763 |
-| 6.0 | 128 | 0.04688 | 7496 / 7021 | 0.2208 (0.0004) | 0.2195 (0.0000) | 0.0494 (0.0013) | 0.00381 |
-| 12.0 | 64 | 0.18750 | 1955 / 1965 | 0.3900 (baseline) | 0.4129 (baseline) | 0.1028 (baseline) | 0.00720 |
-| 12.0 | 128 | 0.09375 | 3477 / 3496 | 0.3950 (0.0049) | 0.4188 (0.0059) | 0.1075 (0.0048) | 0.00542 |
-| 24.0 | 64 | 0.37500 | 1934 / 1935 | 0.9614 (baseline) | 0.9865 (baseline) | 0.9809 (baseline) | 0.00330 |
-| 24.0 | 128 | 0.18750 | 1936 / 1939 | 0.9617 (0.0003) | 0.9883 (0.0018) | 0.9846 (0.0037) | 0.00490 |
-| 24.0 | 256 | 0.09375 | 3442 / 3450 | 0.9613 (0.0001) | 0.9885 (0.0020) | 0.9851 (0.0042) | 0.00399 |
-
-Across 2×–4× axial refinement, every S/P ratio shifts by at most **`0.0049` (`phi`), `0.0059` (`R_loc`), and `0.0048` (`v_out`)**. At **matched `dz = 0.09375`** (`Lz = 6/12/24` with `Nz = 64/128/256`), the ratios rise strictly monotonically: `phi` S/P = `0.2204 -> 0.3950 -> 0.9613`, `R_loc` S/P = `0.2195 -> 0.4188 -> 0.9885`, and `v_out` S/P = `0.0482 -> 0.1075 -> 0.9851`.
+**Suppression magnitude with transverse-resolution uncertainty (`t = 26.0 t_A`):**
+1. **Short/intermediate box (`L_z = 12`):** As the current sheet sharpens transversely (`R_loc` periodic rises `0.0381 -> 0.0560 -> 0.0699 -> 0.0875 -> 0.0962`, slowing to `+9.9%` on the finest step `288 -> 384`, while stationary `R_loc` nearly plateaus at `0.0216 -> 0.0261 -> 0.0289 -> 0.0312 -> 0.0319`, `+2.3%` on `288 -> 384`), **line-tied suppression strengthens monotonically** before decelerating sharply between `288 x 144` and `384 x 192`:
+   - `phi` S/P: **`0.299 ± 0.028`** (last-step `288 -> 384` change `-0.0283`; full `192 -> 384` range `0.3900 -> 0.2985`), i.e., **`~70%` suppression** (uncertainty `±3%` from the finest grid step, or `61%–70%` across `192 x 96`–`384 x 192`).
+   - `R_loc` S/P: **`0.332 ± 0.025`** (last-step `-0.0247`; `t ≈ 24.0` last-step `0.3540 -> 0.3376`, `Δ = -0.0164`; full `192 -> 384` range `0.4129 -> 0.3318`), i.e., **`~67%` suppression** (uncertainty `±2.5%` from the finest step, or `59%–67%` across `192 x 96`–`384 x 192`). Because periodic `R_loc` is still rising `+9.9%` on `288 -> 384`, the `67%–70%` suppression at `L_z = 12, t = 26.0` represents a **conservative lower bound** if further refinement raises the periodic rate faster than the nearly saturated stationary rate.
+   - `v_out` S/P: **`0.115 ± 0.005`** (last-step `+0.0054`; full `96 x 48`–`384 x 192` range `0.0942 -> 0.1152`), i.e., **`~88%–90%` suppression**, insensitive to transverse resolution.
+   - Note also `288 x 144` at `N_z = 32` vs `N_z = 64` shifts S/P by only `0.0129` (`phi`), `0.0204` (`R_loc`), and `0.0119` (`v_out`), confirming axial spacing plays a secondary role at `L_z = 12`.
+2. **Intermediate box (`L_z = 18`):** From `192 x 96` to `288 x 144`, `phi` S/P shifts `0.8126 -> 0.8172` (`+0.0046`), `R_loc` S/P `0.8353 -> 0.8556` (`+0.0203`), and `v_out` S/P `0.5931 -> 0.6596` (`+0.0665`), i.e., `~18%` (`phi`), `~14%` (`R_loc`), and `~34%` (`v_out`) finite-time suppression with `±0.02–0.07` transverse-grid variation across `192 -> 288`.
+3. **Long box (`L_z = 24`):** Although absolute `R_loc` increases `2.6×` (`0.0354 -> 0.0909`), all three S/P ratios are **tightly converged**:
+   - `phi` S/P: **`0.958 ± 0.003`** (`0.9568–0.9614` across all 5 grids `96 x 48`–`384 x 192`), i.e., `~4%` suppression.
+   - `R_loc` S/P: **`1.002 ± 0.015`** (`0.9865–1.0017` across `192 -> 384`, last-step `+0.0062`), i.e., negligible (`<= 1.4%`) suppression at `t = 26.0`.
+   - `v_out` S/P: **`1.001 ± 0.020`** (`0.9809–1.0007` across `192 -> 384`, last-step `+0.0036`), i.e., negligible (`<= 2%`) suppression at `t = 26.0`.
+4. **Monotonic ordering intact at every resolution:** `L_z = 12 < 18 < 24` holds at `288 x 144` and `L_z = 12 < 24` holds at every tested transverse grid (`96 x 48` through `384 x 192`), with `max_divB_all <= 0.00723` across all `t <= 26.0` runs.
 
 ## 4. Limitations and Numerical Caveats
 
-1. **Finite-time horizon (non-saturation):** Even at `t_end = 52.0 t_A` (`t - t_rt,Az,bg` up to `39.2 t_A`), the S/P ratios continue drifting slowly downward rather than reaching a steady-state plateau.
-2. **Axial resolution checked; transverse resolution fixed:** Axial refinement (`N_z` up to `256`, matched `dz = 0.09375`) confirms insensitivity of the S/P ratios to `dz` (`<= 0.0059` shift at `t = 26.0`). Transverse grid spacing `dx = dy = 1/6` is held fixed.
-3. **Boundary-condition approximation:** The stationary ends reflect velocity and tangential `E_ni` at ghost cells without implementing a full conducting-wall electromagnetic boundary or driven footpoint shear.
-4. **Open-boundary conservation drift:** Zero-gradient `x` outflow permits mass and energy exchange with the exterior (`dm in [-0.1135, 0.0031]` and `dE in [-0.1028, 0.0031]` for `t <= 26.0`; rising to `dm in [-0.1324, 0.1618]` and `dE in [-0.1430, 0.0906]` by `t = 52.0`).
-5. **Divergence cleaning:** `max |div B| * h_min / B_0` stays below `0.007633` across all 16 `t <= 26.0` runs (baseline + resolution checks) and reaches `0.028915` in the late-time `t = 52.0` periodic `L_z = 12` run.
-6. **Missing target physics of PC-003173:** Twisted flux-rope kinking, Hall/kinetic physics, driven end motions, and 3D field-line-mapping flux-transfer diagnostics remain open.
+1. **Finite-time horizon (non-saturation):** Even at `t_end = 52.0 t_A`, S/P ratios continue drifting slowly downward rather than plateauing.
+2. **Absolute rate still rising modestly at `384 x 192`:** While S/P ratios decelerate cleanly (`<= 0.028` shift from `288 x 144` to `384 x 192` at `L_z = 12` and `<= 0.006` at `L_z = 24`), periodic peak `R_loc` still increases `+9.9%` (`L_z = 12`) and `+8.9%` (`L_z = 24`) on `288 -> 384` as the current layer sharpens, making the `L_z = 12` `~67%–70%` suppression a conservative finite-resolution estimate.
+3. **Boundary-condition approximation:** Stationary ghost-cell reflection lacks a full conducting-wall electromagnetic boundary or driven footpoint shear.
+4. **Open-boundary conservation drift & divergence cleaning:** `max |div B| * h_min / B_0 <= 0.00763` for all 40 `t <= 26.0` runs (`0.0289` in late-time `t = 52.0` periodic `L_z = 12`).
+5. **Missing target physics of PC-003173:** Twisted flux-rope kinking, Hall/kinetic physics, driven end motions, and 3D field-line-mapping flux-transfer diagnostics remain open.
 
 ## 5. References
 
